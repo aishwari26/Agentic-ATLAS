@@ -1,0 +1,34 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+*.log
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Protect secrets and build artifacts
+*.env
+!.env.*.example
+.mypy_cache/
+.ruff_cache/
+.next/
+out/
+*.pem
+*.key
