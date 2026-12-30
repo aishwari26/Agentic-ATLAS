@@ -248,6 +248,10 @@ class LLMClient:
         client: httpx.Client,
         payload: dict[str, Any],
     ) -> dict[str, Any]:
+        from app.core.rate_limit import enforce_turn_uncached_quota
+
+        enforce_turn_uncached_quota()
+
         @retry(
             retry=retry_if_exception_type(
                 (httpx.TimeoutException, httpx.NetworkError, _TransientLLMError)
@@ -368,6 +372,9 @@ class LLMClient:
     ) -> Iterator[LLMStreamChunk]:
         """Stream OpenAI-compatible SSE chat deltas; retries only before first yielded token."""
         self._ensure_configured()
+        from app.core.rate_limit import enforce_turn_uncached_quota
+
+        enforce_turn_uncached_quota()
         start = time.perf_counter()
         include_usage = True
         attempts = 0

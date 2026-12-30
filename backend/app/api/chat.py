@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -48,6 +48,7 @@ def _to_message_response(msg: Message, *, cache_hit: bool = False) -> MessageRes
 
 @router.post("/query")
 def chat_query(
+    request: Request,
     payload: ChatQueryRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -61,6 +62,8 @@ def chat_query(
         message=payload.message,
     )
 
+    from app.core.rate_limit import extract_client_ip, is_bypass_valid
+
     generator = stream_chat_query(
         settings=settings,
         user_id=current_user.id,
@@ -68,6 +71,8 @@ def chat_query(
         message=payload.message,
         history=history,
         user_role=current_user.role.value,
+        client_ip=extract_client_ip(request),
+        bypass_rate_limit=is_bypass_valid(request, settings),
     )
     return StreamingResponse(
         generator,

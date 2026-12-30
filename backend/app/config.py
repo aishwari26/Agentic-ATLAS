@@ -75,6 +75,12 @@ class Settings(BaseSettings):
     MAX_VERIFICATION_RETRIES: int = Field(default=2, ge=0)
     APPROVAL_EXPIRY_DAYS: int = Field(default=7, gt=0)
     CHAT_RATE_LIMIT_PER_MINUTE: int = Field(default=30, gt=0)
+    UNCACHED_RATE_LIMIT_PER_DAY: int = Field(default=5, ge=0)
+    RATE_LIMIT_BYPASS_KEY: str = ""
+    DEMO_LOGIN_ENABLED: bool = False
+    DEMO_ADMIN_LOGIN_ENABLED: bool = False
+    DEMO_EMPLOYEE_EMAIL: str = "employee1@acme-demo.com"
+    DEMO_ADMIN_EMAIL: str = "admin@acme-demo.com"
 
     # Optional seed controls (read by app/db/seed.py)
     RUN_SEED: bool = False

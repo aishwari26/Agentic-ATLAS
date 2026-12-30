@@ -406,6 +406,8 @@ def stream_chat_query(
     user_role: str = "employee",
     large_llm: LLMClient | None = None,
     small_llm: LLMClient | None = None,
+    client_ip: str = "",
+    bypass_rate_limit: bool = False,
 ) -> Iterator[str]:
     """End-to-end SSE generator backed by the Phase 4 custom LangGraph StateGraph."""
     from app.agents.graph import DEFAULT_RECURSION_LIMIT, run_atlas_graph
@@ -474,23 +476,25 @@ def stream_chat_query(
         )
 
         yield format_sse(sse_status("route", "routing to specialist agent"))
-        final_state, interrupt_payload = run_atlas_graph(
-            {
-                "query": query_text,
-                "user_id": str(user_id),
-                "user_role": user_role,
-                "allowed_access_levels": allowed_levels,
-                "conversation_id": str(conversation.id),
-                "trace_id": str(trace.id),
-                "history": list(history or []),
-                "total_prompt_tokens": 0,
-                "total_completion_tokens": 0,
-                "total_cost_usd": "0.000000",
-            },
-            deps,
-            thread_id=str(conversation.id),
-            recursion_limit=DEFAULT_RECURSION_LIMIT,
-        )
+        from app.core.rate_limit import bind_turn_quota
+        with bind_turn_quota(settings, client_ip, bypass=bypass_rate_limit):
+            final_state, interrupt_payload = run_atlas_graph(
+                {
+                    "query": query_text,
+                    "user_id": str(user_id),
+                    "user_role": user_role,
+                    "allowed_access_levels": allowed_levels,
+                    "conversation_id": str(conversation.id),
+                    "trace_id": str(trace.id),
+                    "history": list(history or []),
+                    "total_prompt_tokens": 0,
+                    "total_completion_tokens": 0,
+                    "total_cost_usd": "0.000000",
+                },
+                deps,
+                thread_id=str(conversation.id),
+                recursion_limit=DEFAULT_RECURSION_LIMIT,
+            )
 
         for queued_evt in sse_queue:
             yield format_sse(queued_evt)

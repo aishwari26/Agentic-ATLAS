@@ -1,6 +1,8 @@
 import logging
+from typing import Literal
 
 from fastapi import APIRouter, Depends, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,6 +15,48 @@ from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserR
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+class DemoLoginRequest(BaseModel):
+    role: Literal["employee", "admin"]
+
+
+class DemoOptionsResponse(BaseModel):
+    employee_enabled: bool
+    admin_enabled: bool
+
+
+@router.get("/demo-options", response_model=DemoOptionsResponse)
+def demo_options(settings: Settings = Depends(get_settings)) -> DemoOptionsResponse:
+    return DemoOptionsResponse(
+        employee_enabled=bool(settings.DEMO_LOGIN_ENABLED),
+        admin_enabled=bool(settings.DEMO_ADMIN_LOGIN_ENABLED),
+    )
+
+
+@router.post("/demo-login", response_model=TokenResponse)
+def demo_login(
+    payload: DemoLoginRequest,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> TokenResponse:
+    if payload.role == "employee":
+        if not settings.DEMO_LOGIN_ENABLED:
+            raise AppError(403, "DEMO_LOGIN_DISABLED", "Employee demo login is disabled.")
+        target_email = settings.DEMO_EMPLOYEE_EMAIL.strip().lower()
+    else:
+        if not settings.DEMO_ADMIN_LOGIN_ENABLED:
+            raise AppError(403, "DEMO_LOGIN_DISABLED", "Admin demo login is disabled.")
+        target_email = settings.DEMO_ADMIN_EMAIL.strip().lower()
+    user = db.scalar(select(User).where(User.email == target_email))
+    if user is None or not user.is_active:
+        raise AppError(404, "DEMO_USER_NOT_FOUND", "Seeded demo account is not available.")
+    token = create_access_token(
+        user_id=user.id, email=user.email, role=user.role.value, settings=settings
+    )
+    return TokenResponse(
+        access_token=token, token_type="bearer", user=UserResponse.model_validate(user)
+    )
 
 
 @router.post("/login", response_model=TokenResponse)
