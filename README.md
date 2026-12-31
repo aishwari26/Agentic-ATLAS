@@ -201,10 +201,11 @@ flowchart TD
 ## Local Quickstart
 
 ```bash
-git clone <https://github.com/aishwari26/Agentic-ATLAS.git>
-cd ATLAS
+git clone https://github.com/aishwari26/Agentic-ATLAS.git
+cd Agentic-ATLAS
 cp .env.example .env
 docker compose up --build
+
 ```
 
 *(Note: Seeded policy documents, users, tickets, and approvals use synthetic ACME demo data.)*
