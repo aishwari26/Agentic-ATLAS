@@ -189,7 +189,7 @@ flowchart TD
 | `CORS_ORIGINS` | Render | `https://agentic-atlas-gamma.vercel.app` | Locked allowed frontend origin |
 | `CACHE_ENABLED` | Render | `true` | Enable/disable two-layer semantic cache |
 | `ENABLE_RERANKER` | Render | `false` | Disabled on Render Free (512 MB RAM ceiling) |
-| `LLM_MAX_RETRIES` | Render | `0` or `2` *(match live setting)* | `0` = fail-fast on Groq errors; `2` = retry transient errors |
+| `LLM_MAX_RETRIES` | Render |  `2`  | `0` = fail-fast on Groq errors; `2` = retry transient errors |
 | `UNCACHED_RATE_LIMIT_PER_DAY` | Render | `5` | Per-hashed-IP daily cap on uncached AI calls (`0` disables limit) |
 | `RATE_LIMIT_BYPASS_KEY` | Render | Optional secret string | Sent via `X-Atlas-Bypass-Key` header to bypass daily cap for maintenance/warming |
 | `DEMO_LOGIN_ENABLED` | Render | `true` | Shows **Try Demo · Employee** button |
@@ -201,7 +201,7 @@ flowchart TD
 ## Local Quickstart
 
 ```bash
-git clone <your-repo-url>
+git clone <https://github.com/aishwari26/Agentic-ATLAS.git>
 cd ATLAS
 cp .env.example .env
 docker compose up --build
